@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: rate-limiter-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5s
+  cloud:
+    gateway:
+      default-filters: []
+      routes:
+        - id: orders-api
+          uri: ${ORDERS_SERVICE_URL:http://orders-mock:80}
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - name: RateLimit
+              args:
+                capacity: 100
+                refillRate: 50
+                scope: per-api-key
+                algorithm: token-bucket
+                failurePolicy: fail-closed
+        - id: products-api
+          uri: ${PRODUCTS_SERVICE_URL:http://orders-mock:80}
+          predicates:
+            - Path=/api/products/**
+          filters:
+            - name: RateLimit
+              args:
+                capacity: 200
+                refillRate: 100
+                maxRequests: 200
+                windowMs: 60000
+                scope: per-ip
+                algorithm: sliding-window
+                failurePolicy: fail-open
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+
+ratelimiter:
+  redis:
+    tls: ${REDIS_TLS:false}
+  trusted-proxies: ${TRUSTED_PROXIES:127.0.0.1/32,10.0.0.0/8}
+  admin:
+    rate-limit-per-ip: 10
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      redisRateLimiter:
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 20
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 20
+        slidingWindowType: COUNT_BASED
+  bulkhead:
+    instances:
+      redisRateLimiter:
+        maxConcurrentCalls: 1000
+        maxWaitDuration: 0
+

@@ -1,0 +1,6 @@
+{
+  "TokenBucketEvaluation": 71102660.609,
+  "SlidingWindowEvaluation": 56407622.405,
+  "KeyBuilderBenchmark": 1610932.143,
+  "unit": "ops/s (throughput)"
+}

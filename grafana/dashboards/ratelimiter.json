@@ -1,0 +1,39 @@
+{
+  "id": null,
+  "title": "Rate Limiter",
+  "tags": ["ratelimiter"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "RPS",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "sum(rate(ratelimit_requests_total[1m]))", "legendFormat": "rps"}]
+    },
+    {
+      "id": 2,
+      "title": "p99 Decision Latency (ms)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{"expr": "histogram_quantile(0.99, sum(rate(ratelimit_latency_seconds_bucket[5m])) by (le)) * 1000", "legendFormat": "p99"}]
+    },
+    {
+      "id": 3,
+      "title": "Rejection Rate",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [{"expr": "sum(rate(ratelimit_requests_total{result=\"rejected\"}[1m]))", "legendFormat": "rejected/s"}]
+    },
+    {
+      "id": 4,
+      "title": "Circuit State",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [{"expr": "ratelimit_circuit_state", "legendFormat": "state"}]
+    }
+  ]
+}
