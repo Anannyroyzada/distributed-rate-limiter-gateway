@@ -1,0 +1,15 @@
+.git
+.gitignore
+.idea
+.vscode
+**/build
+**/.gradle
+**/bin
+**/.classpath
+**/.project
+**/.settings
+load-tests
+docs
+*.md
+docker-compose*.yml
+.github

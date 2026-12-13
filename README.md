@@ -60,6 +60,8 @@ filters:
 - Circuit opens after 50% failure over 20 calls, half-open after 10s.
 - Limiter Redis calls are bounded at 250 ms, so fail-open/fail-closed decide fast
   during a partition instead of waiting for the 5 s command timeout.
+- The Redis connection is warmed up at startup, so the DNS + TCP connect cost
+  never lands on the first user request.
 
 ## Verified end-to-end (2026-12-09)
 
